@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#3d2b1f">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Group Leader — SMA</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Cinzel:wght@400;600&family=Lato:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --cream: #f5f0e8; --parchment: #ede5d0; --gold: #b8932a;
+    --gold-light: #d4aa4a; --dark: #1a1510; --brown: #3d2b1f;
+    --text: #2c2218; --muted: #7a6a58; --border: #c9b98a;
+  }
+  body { background: var(--cream); color: var(--text); font-family: 'Lato', sans-serif; font-weight: 300; min-height: 100vh; }
+  body::before { content: ''; position: fixed; inset: 0; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E"); pointer-events: none; z-index: 0; }
+  .container { max-width: 700px; margin: 0 auto; padding: 48px 24px 80px; position: relative; z-index: 1; }
+
+  .back { font-family: 'Cinzel', serif; font-size: 0.68rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--muted); text-decoration: none; display: inline-flex; align-items: center; gap: 6px; margin-bottom: 36px; transition: color 0.2s; }
+  .back:hover { color: var(--brown); }
+
+  .header { text-align: center; margin-bottom: 40px; }
+  .cross-icon { display: block; margin: 0 auto 18px; width: 28px; height: 28px; position: relative; }
+  .cross-icon::before, .cross-icon::after { content: ''; position: absolute; background: var(--gold); border-radius: 2px; }
+  .cross-icon::before { width: 3px; height: 28px; left: 50%; transform: translateX(-50%); }
+  .cross-icon::after  { width: 18px; height: 3px; top: 8px; left: 50%; transform: translateX(-50%); }
+  h1 { font-family: 'Cinzel', serif; font-size: clamp(1.3rem, 4vw, 1.8rem); font-weight: 600; letter-spacing: 0.08em; color: var(--brown); margin-bottom: 8px; }
+  .subtitle { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 1.05rem; color: var(--muted); }
+  .divider { display: flex; align-items: center; gap: 14px; margin: 20px 0; }
+  .divider-line { flex: 1; height: 1px; background: var(--border); }
+  .divider-diamond { width: 7px; height: 7px; background: var(--gold); transform: rotate(45deg); flex-shrink: 0; }
+
+  .card { background: #fffdf7; border: 1px solid var(--border); border-radius: 4px; padding: 32px; box-shadow: 0 2px 20px rgba(0,0,0,0.07), 0 0 0 4px var(--parchment); position: relative; margin-bottom: 20px; }
+  .card::before { content: ''; position: absolute; top: -1px; left: 24px; right: 24px; height: 2px; background: linear-gradient(90deg, transparent, var(--gold), transparent); }
+
+  /* Setup form */
+  .setup-label { font-family: 'Cinzel', serif; font-size: 0.65rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; display: block; }
+  .setup-input { width: 100%; border: 1px solid var(--border); border-radius: 3px; padding: 13px 16px; font-family: 'Lato', sans-serif; font-weight: 300; font-size: 0.95rem; color: var(--text); background: #fffdf7; outline: none; transition: border-color 0.18s; margin-bottom: 16px; }
+  .setup-input:focus { border-color: var(--gold); }
+  .setup-row { display: flex; gap: 12px; margin-bottom: 16px; }
+  .setup-row .setup-input { margin-bottom: 0; }
+
+  .btn-primary { font-family: 'Cinzel', serif; font-size: 0.72rem; letter-spacing: 0.15em; text-transform: uppercase; padding: 12px 28px; background: var(--brown); border: 1px solid var(--brown); color: var(--cream); border-radius: 2px; cursor: pointer; transition: all 0.2s; width: 100%; }
+  .btn-primary:hover { background: var(--dark); }
+  .btn-secondary { font-family: 'Cinzel', serif; font-size: 0.68rem; letter-spacing: 0.13em; text-transform: uppercase; padding: 10px 20px; background: none; border: 1px solid var(--border); color: var(--brown); border-radius: 2px; cursor: pointer; transition: all 0.2s; }
+  .btn-secondary:hover { border-color: var(--brown); }
+
+  /* Session code display */
+  .code-display { text-align: center; padding: 12px 0 4px; }
+  .code-label { font-family: 'Cinzel', serif; font-size: 0.65rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gold); margin-bottom: 12px; }
+  .code-value { font-family: 'Cinzel', serif; font-size: 3.5rem; font-weight: 600; letter-spacing: 0.3em; color: var(--brown); line-height: 1; margin-bottom: 8px; }
+  .code-hint { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 1rem; color: var(--muted); margin-bottom: 20px; }
+  .code-group-name { font-family: 'Cormorant Garamond', serif; font-size: 1.1rem; color: var(--brown); margin-bottom: 4px; }
+  .code-expires { font-family: 'Cinzel', serif; font-size: 0.62rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+
+  .copy-btn { font-family: 'Cinzel', serif; font-size: 0.65rem; letter-spacing: 0.15em; text-transform: uppercase; padding: 8px 18px; background: none; border: 1px solid var(--border); color: var(--muted); border-radius: 2px; cursor: pointer; transition: all 0.2s; margin-top: 8px; }
+  .copy-btn:hover { border-color: var(--gold); color: var(--brown); }
+
+  /* Live count */
+  .live-count { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 20px 0; }
+  .live-dot { width: 8px; height: 8px; border-radius: 50%; background: #4caf50; animation: pulse 1.5s infinite; }
+  .live-text { font-family: 'Cinzel', serif; font-size: 0.7rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--muted); }
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+
+  /* Section titles */
+  .section-title { font-family: 'Cinzel', serif; font-size: 0.65rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); margin-bottom: 16px; }
+
+  /* Area bars */
+  .area-list { display: flex; flex-direction: column; gap: 12px; }
+  .area-row { display: flex; flex-direction: column; gap: 5px; }
+  .area-row-top { display: flex; justify-content: space-between; align-items: baseline; }
+  .area-name { font-family: 'Cormorant Garamond', serif; font-size: 1.05rem; color: var(--brown); }
+  .area-score-label { font-family: 'Cinzel', serif; font-size: 0.65rem; letter-spacing: 0.1em; color: var(--muted); }
+  .bar-track { height: 6px; background: var(--parchment); border-radius: 3px; overflow: hidden; border: 1px solid var(--border); }
+  .bar-fill { height: 100%; border-radius: 3px; transition: width 0.8s ease; }
+  .bar-strong { background: #6abf6a; }
+  .bar-growing { background: var(--gold-light); }
+  .bar-weak { background: #e07070; }
+
+  /* Obstacle tags */
+  .tag-cloud { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+  .tag-pill { font-family: 'Cinzel', serif; font-size: 0.62rem; letter-spacing: 0.1em; padding: 4px 10px; border-radius: 2px; border: 1px solid var(--border); color: var(--brown); background: #fffdf7; display: flex; gap: 6px; align-items: center; }
+  .tag-pill .tag-count { background: var(--gold); color: #fff; border-radius: 2px; padding: 1px 5px; font-size: 0.6rem; }
+
+  /* Focus recommendation */
+  .focus-card { background: linear-gradient(135deg, #faf4e4, #fffdf7); border: 1px solid var(--gold); border-radius: 4px; padding: 20px 22px; margin-bottom: 20px; }
+  .focus-label { font-family: 'Cinzel', serif; font-size: 0.62rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--gold); margin-bottom: 8px; }
+  .focus-area { font-family: 'Cormorant Garamond', serif; font-size: 1.3rem; color: var(--brown); margin-bottom: 6px; }
+  .focus-reason { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 0.95rem; color: var(--muted); }
+
+  /* Awaiting */
+  .waiting { text-align: center; padding: 32px 0; }
+  .waiting-title { font-family: 'Cormorant Garamond', serif; font-size: 1.3rem; color: var(--brown); margin-bottom: 8px; }
+  .waiting-sub { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 1rem; color: var(--muted); }
+
+  /* Screens */
+  .screen { display: none; }
+  .screen.active { display: block; animation: fadeUp 0.6s ease forwards; }
+
+  /* Past sessions */
+  .past-session { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--parchment); gap: 12px; }
+  .past-session:last-child { border-bottom: none; }
+  .past-name { font-family: 'Cormorant Garamond', serif; font-size: 1rem; color: var(--brown); }
+  .past-meta { font-family: 'Cinzel', serif; font-size: 0.62rem; letter-spacing: 0.08em; color: var(--muted); }
+  .past-load { font-family: 'Cinzel', serif; font-size: 0.62rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gold); cursor: pointer; background: none; border: none; padding: 4px 8px; }
+  .past-load:hover { color: var(--brown); }
+
+  .no-sessions { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 1rem; color: var(--muted); padding: 16px 0; }
+
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+
+  .close-session-btn { font-family: 'Cinzel', serif; font-size: 0.65rem; letter-spacing: 0.12em; text-transform: uppercase; padding: 9px 18px; background: none; border: 1px solid #e0b3b3; color: #8a2020; border-radius: 2px; cursor: pointer; transition: all 0.2s; }
+  .close-session-btn:hover { background: #faeaea; }
+</style>
+</head>
+<body>
+<div class="container">
+  <a class="back" href="index.html">← Home</a>
+
+  <div class="header">
+    <span class="cross-icon"></span>
+    <h1>Group Leader</h1>
+    <div class="divider"><div class="divider-line"></div><div class="divider-diamond"></div><div class="divider-line"></div></div>
+    <p class="subtitle">Create a session, share the code, watch your men's results come in</p>
+  </div>
+
+  <!-- Screen: Setup -->
+  <div class="screen active" id="screen-setup">
+    <div class="card">
+      <div class="section-title" style="margin-bottom:20px;">Create a New Session</div>
+      <label class="setup-label">Group Name</label>
+      <input class="setup-input" id="group-name" type="text" placeholder="e.g. Tuesday Men's Group" maxlength="50">
+      <label class="setup-label">Your Name (Leader)</label>
+      <input class="setup-input" id="leader-name" type="text" placeholder="e.g. Pastor Mike" maxlength="40">
+      <label class="setup-label">Session Open For</label>
+      <div class="setup-row">
+        <select class="setup-input" id="duration" style="flex:1; cursor:pointer;">
+          <option value="24">24 hours</option>
+          <option value="48">48 hours</option>
+          <option value="72">72 hours</option>
+          <option value="168">1 week</option>
+        </select>
+      </div>
+      <button class="btn-primary" onclick="createSession()">Create Session</button>
+    </div>
+
+    <!-- Past sessions -->
+    <div class="card" id="past-sessions-card">
+      <div class="section-title">Your Previous Sessions</div>
+      <div id="past-sessions-list"></div>
+    </div>
+  </div>
+
+  <!-- Screen: Active session -->
+  <div class="screen" id="screen-active">
+    <div class="card">
+      <div class="code-display">
+        <div class="code-label">Session Code</div>
+        <div class="code-value" id="display-code">----</div>
+        <div class="code-group-name" id="display-group-name"></div>
+        <div class="code-hint">Share this code with your men. They enter it at the end of the assessment.</div>
+        <div class="code-expires" id="display-expires"></div>
+        <br>
+        <button class="copy-btn" onclick="copyCode()">Copy Code</button>
+      </div>
+      <div class="live-count">
+        <div class="live-dot"></div>
+        <div class="live-text" id="live-text">Waiting for submissions...</div>
+      </div>
+      <div style="display:flex; gap:10px; margin-top:8px;">
+        <button class="btn-secondary" id="btn-refresh" onclick="refreshDashboard()" style="flex:1;">Refresh Results</button>
+        <button class="close-session-btn" onclick="closeSession()">Close Session</button>
+      </div>
+    </div>
+
+    <!-- Dashboard -->
+    <div id="dashboard"></div>
+  </div>
+
+</div>
+<script>
+// ── CONFIG ────────────────────────────────────────────────────────────────────
+// JSONBin.io free tier — stores session data as JSON blobs.
+// Each session creates a bin. The bin ID = the session lookup key.
+
+// We store sessions locally so the leader can always find their sessions
+// Structure: [{ code, binId, groupName, leaderName, createdAt, expiresAt }]
+function loadSessions() {
+  try { return JSON.parse(localStorage.getItem('sma_leader_sessions') || '[]'); } catch { return []; }
+}
+function saveSessions(s) {
+  try { localStorage.setItem('sma_leader_sessions', JSON.stringify(s)); } catch {}
+}
+
+const areas = [
+  "Identity of Christ","Sexual Integrity","Anger & Self-Control","Spiritual Fruit",
+  "Time in the Word","Prayer Life","Evangelism","Lordship Over Life Domains",
+  "Faith Under Suffering","Church Attendance","Confession & Accountability","Discipleship","Private Faith"
+];
+
+let activeSession = null;
+let pollInterval = null;
+
+// ── INIT ──────────────────────────────────────────────────────────────────────
+function init() {
+  renderPastSessions();
+  // Check if there's an active (non-expired) session
+  const sessions = loadSessions();
+  const now = Date.now();
+  const active = sessions.find(s => s.expiresAt > now && !s.closed);
+  if (active) {
+    activeSession = active;
+    showActiveScreen();
+  }
+}
+
+function renderPastSessions() {
+  const sessions = loadSessions().slice().reverse();
+  const list = document.getElementById('past-sessions-list');
+  const card = document.getElementById('past-sessions-card');
+  if (sessions.length === 0) {
+    list.innerHTML = '<div class="no-sessions">No previous sessions yet.</div>';
+    return;
+  }
+  card.style.display = 'block';
+  list.innerHTML = sessions.map((s, i) => `
+    <div class="past-session">
+      <div>
+        <div class="past-name">${s.groupName}</div>
+        <div class="past-meta">Code: ${s.code} · ${new Date(s.createdAt).toLocaleDateString('en-US', {month:'short',day:'numeric',year:'numeric'})}</div>
+      </div>
+      <button class="past-load" onclick="loadPastSession('${s.code}')">View →</button>
+    </div>`).join('');
+}
+
+// ── CREATE SESSION ────────────────────────────────────────────────────────────
+async function createSession() {
+  const groupName = document.getElementById('group-name').value.trim();
+  const leaderName = document.getElementById('leader-name').value.trim();
+  const hours = parseInt(document.getElementById('duration').value);
+
+  if (!groupName) { alert('Please enter a group name.'); return; }
+
+  const btn = document.querySelector('#screen-setup .btn-primary');
+  btn.textContent = 'Creating...';
+  btn.disabled = true;
+
+  const code = generateCode();
+  const now = Date.now();
+  const expiresAt = now + hours * 3600000;
+
+  // Store session via Netlify Blobs
+  try {
+    const res = await fetch('/api/session-create', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ code, groupName, leaderName, expiresAt })
+    });
+    if (!res.ok) throw new Error('Status ' + res.status);
+  } catch (e) {
+    console.warn('Netlify session-create failed:', e);
+    alert('Could not create session on server (' + e.message + '). Will work on this device only.');
+  }
+
+  // Always store locally as fallback
+  try {
+    localStorage.setItem(`sma_session_${code}`, JSON.stringify({
+      code, groupName, leaderName, createdAt: now, expiresAt, closed: false, submissions: []
+    }));
+  } catch {}
+
+  const session = { code, binId: null, groupName, leaderName, createdAt: now, expiresAt, closed: false };
+  const sessions = loadSessions();
+  sessions.push(session);
+  saveSessions(sessions);
+
+  btn.textContent = 'Create Session';
+  btn.disabled = false;
+
+  activeSession = session;
+  showActiveScreen();
+}
+
+function generateCode() {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let code = '';
+  for (let i = 0; i < 4; i++) code += chars[Math.floor(Math.random() * chars.length)];
+  return code;
+}
+
+// ── ACTIVE SCREEN ─────────────────────────────────────────────────────────────
+function showActiveScreen() {
+  document.getElementById('screen-setup').classList.remove('active');
+  document.getElementById('screen-active').classList.add('active');
+
+  document.getElementById('display-code').textContent = activeSession.code;
+  document.getElementById('display-group-name').textContent = activeSession.groupName;
+  const exp = new Date(activeSession.expiresAt);
+  document.getElementById('display-expires').textContent =
+    `Closes ${exp.toLocaleDateString('en-US',{month:'short',day:'numeric'})} at ${exp.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})}`;
+
+  refreshDashboard();
+  // Poll every 30 seconds
+  if (pollInterval) clearInterval(pollInterval);
+  pollInterval = setInterval(refreshDashboard, 30000);
+}
+
+function copyCode() {
+  navigator.clipboard?.writeText(activeSession.code).then(() => {
+    const btn = document.querySelector('.copy-btn');
+    btn.textContent = 'Copied ✓';
+    setTimeout(() => btn.textContent = 'Copy Code', 2000);
+  });
+}
+
+async function refreshDashboard() {
+  const btn = document.getElementById('btn-refresh');
+  if (btn) { btn.textContent = 'Refreshing...'; btn.disabled = true; }
+
+  const sessionData = await fetchSessionData(activeSession.code);
+
+  if (btn) { btn.textContent = 'Refresh Results'; btn.disabled = false; }
+
+  if (!sessionData) {
+    console.warn('fetchSessionData returned null for code:', activeSession.code, 'binId:', activeSession.binId);
+    document.getElementById('live-text').textContent = 'Could not load data — check console';
+    return;
+  }
+  const subs = sessionData.submissions || [];
+  console.log('Dashboard loaded. Submissions:', subs.length, 'binId:', activeSession.binId);
+  renderDashboard(subs);
+}
+
+async function fetchSessionData(code) {
+  // Try Netlify Blobs first (cross-device)
+  try {
+    const res = await fetch(`/api/session-get?code=${code}`);
+    const data = await res.json();
+    if (data.found) {
+      console.log('Netlify fetch OK, submissions:', data.session.submissions?.length ?? 0);
+      return data.session;
+    }
+  } catch (e) { console.warn('Netlify fetch failed:', e); }
+  // Fallback: localStorage (same device)
+  try {
+    const local = JSON.parse(localStorage.getItem(`sma_session_${code}`) || 'null');
+    console.log('localStorage fallback, submissions:', local?.submissions?.length ?? 'none');
+    return local;
+  } catch { return null; }
+}
+
+function renderDashboard(submissions) {
+  const count = submissions.length;
+  document.getElementById('live-text').textContent =
+    count === 0 ? 'Waiting for submissions...' :
+    count === 1 ? '1 submission received' :
+    `${count} submissions received`;
+
+  const dash = document.getElementById('dashboard');
+  if (count === 0) {
+    dash.innerHTML = `<div class="card"><div class="waiting"><div class="waiting-title">Waiting for your men to submit</div><div class="waiting-sub">Share the code above. Results will appear here as they come in.</div></div></div>`;
+    return;
+  }
+
+  // Aggregate scores per area
+  const areaScores = {};
+  const obstacleTags = {};
+  areas.forEach(a => { areaScores[a] = []; obstacleTags[a] = {}; });
+
+  submissions.forEach(sub => {
+    if (!sub.areaScores) return;
+    Object.entries(sub.areaScores).forEach(([area, score]) => {
+      if (areaScores[area]) areaScores[area].push(score);
+    });
+    if (sub.obstacleTags) {
+      Object.entries(sub.obstacleTags).forEach(([area, tag]) => {
+        if (tag && obstacleTags[area]) {
+          obstacleTags[area][tag] = (obstacleTags[area][tag] || 0) + 1;
+        }
+      });
+    }
+  });
+
+  // Compute averages
+  const averages = areas.map(area => {
+    const scores = areaScores[area].filter(s => s !== null && s !== undefined);
+    const avg = scores.length > 0 ? scores.reduce((a, b) => a + b, 0) / scores.length : null;
+    return { area, avg, count: scores.length, tags: obstacleTags[area] };
+  }).filter(a => a.avg !== null);
+
+  averages.sort((a, b) => a.avg - b.avg); // weakest first
+
+  // Group avg score
+  const allScores = submissions.map(s => s.overallScore).filter(Boolean);
+  const groupAvg = allScores.length > 0 ? Math.round(allScores.reduce((a,b)=>a+b,0)/allScores.length) : null;
+
+  // Weakest area = focus recommendation
+  const weakest = averages[0];
+
+  let html = '';
+
+  // Group score
+  if (groupAvg !== null) {
+    html += `<div class="card">
+      <div style="text-align:center;">
+        <div class="section-title" style="text-align:center; margin-bottom:12px;">Group Average Score</div>
+        <div style="font-family:'Cormorant Garamond',serif; font-size:3.5rem; font-weight:300; color:var(--brown); line-height:1;">${groupAvg}</div>
+        <div style="font-family:'Cormorant Garamond',serif; font-style:italic; font-size:0.95rem; color:var(--muted); margin-top:4px;">out of 100 · ${count} ${count===1?'man':'men'}</div>
+      </div>
+    </div>`;
+  }
+
+  // Focus recommendation
+  if (weakest) {
+    const topTags = Object.entries(weakest.tags).sort((a,b)=>b[1]-a[1]).slice(0,2).map(([t])=>t);
+    const tagNote = topTags.length > 0 ? `Most common root: <em>${topTags.join(', ')}</em>` : 'Address this in your next meeting or series.';
+    html += `<div class="focus-card">
+      <div class="focus-label">Recommended Focus for Your Group</div>
+      <div class="focus-area">${weakest.area}</div>
+      <div class="focus-reason">${tagNote}</div>
+    </div>`;
+  }
+
+  // Area breakdown
+  html += `<div class="card"><div class="section-title">All Areas — Weakest to Strongest</div><div class="area-list">`;
+  averages.forEach(({ area, avg, count: c, tags }) => {
+    const pct = Math.round((avg / 4) * 100);
+    const barClass = pct >= 75 ? 'bar-strong' : pct >= 50 ? 'bar-growing' : 'bar-weak';
+    const tagEntries = Object.entries(tags).sort((a,b)=>b[1]-a[1]);
+    const tagHtml = tagEntries.length > 0 ? `<div class="tag-cloud">${
+      tagEntries.map(([t, n]) => `<div class="tag-pill">${t}<span class="tag-count">${n}</span></div>`).join('')
+    }</div>` : '';
+    html += `<div class="area-row">
+      <div class="area-row-top">
+        <span class="area-name">${area}</span>
+        <span class="area-score-label">${pct}% · ${c} ${c===1?'response':'responses'}</span>
+      </div>
+      <div class="bar-track"><div class="bar-fill ${barClass}" style="width:${pct}%"></div></div>
+      ${tagHtml}
+    </div>`;
+  });
+  html += `</div></div>`;
+
+  dash.innerHTML = html;
+}
+
+async function loadPastSession(code) {
+  const sessions = loadSessions();
+  const s = sessions.find(x => x.code === code);
+  if (!s) return;
+  activeSession = s;
+  showActiveScreen();
+}
+
+function closeSession() {
+  if (!confirm('Close this session? Men will no longer be able to submit.')) return;
+  const sessions = loadSessions();
+  const idx = sessions.findIndex(s => s.code === activeSession.code);
+  if (idx >= 0) { sessions[idx].closed = true; saveSessions(sessions); }
+  if (pollInterval) clearInterval(pollInterval);
+  activeSession = null;
+  document.getElementById('screen-active').classList.remove('active');
+  document.getElementById('screen-setup').classList.add('active');
+  renderPastSessions();
+}
+
+init();
+</script>
+</body>
+</html>

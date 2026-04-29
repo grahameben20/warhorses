@@ -1,0 +1,12 @@
+{
+  "functions": {
+    "api/*.js": {
+      "runtime": "nodejs18.x"
+    }
+  },
+  "rewrites": [
+    { "source": "/api/session-create", "destination": "/api/session-create" },
+    { "source": "/api/session-get", "destination": "/api/session-get" },
+    { "source": "/api/session-submit", "destination": "/api/session-submit" }
+  ]
+}

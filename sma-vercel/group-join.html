@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#3d2b1f">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Join a Session — SMA</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Cinzel:wght@400;600&family=Lato:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --cream: #f5f0e8; --parchment: #ede5d0; --gold: #b8932a;
+    --gold-light: #d4aa4a; --dark: #1a1510; --brown: #3d2b1f;
+    --text: #2c2218; --muted: #7a6a58; --border: #c9b98a;
+  }
+  body { background: var(--cream); color: var(--text); font-family: 'Lato', sans-serif; font-weight: 300; min-height: 100vh; overflow-x: hidden; }
+  body::before { content: ''; position: fixed; inset: 0; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E"); pointer-events: none; z-index: 0; }
+  .container { max-width: 700px; margin: 0 auto; padding: 60px 24px 80px; position: relative; z-index: 1; }
+
+  .back { font-family: 'Cinzel', serif; font-size: 0.68rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--muted); text-decoration: none; display: inline-flex; align-items: center; gap: 6px; margin-bottom: 36px; transition: color 0.2s; }
+  .back:hover { color: var(--brown); }
+
+  .header { text-align: center; margin-bottom: 40px; opacity: 0; animation: fadeUp 0.9s ease forwards; }
+  .cross-icon { display: block; margin: 0 auto 18px; width: 28px; height: 28px; position: relative; }
+  .cross-icon::before, .cross-icon::after { content: ''; position: absolute; background: var(--gold); border-radius: 2px; }
+  .cross-icon::before { width: 3px; height: 28px; left: 50%; transform: translateX(-50%); }
+  .cross-icon::after  { width: 18px; height: 3px; top: 8px; left: 50%; transform: translateX(-50%); }
+  h1 { font-family: 'Cinzel', serif; font-size: clamp(1.3rem, 4vw, 1.8rem); font-weight: 600; letter-spacing: 0.08em; color: var(--brown); margin-bottom: 8px; }
+  .subtitle { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 1.05rem; color: var(--muted); }
+  .divider { display: flex; align-items: center; gap: 14px; margin: 20px 0; }
+  .divider-line { flex: 1; height: 1px; background: var(--border); }
+  .divider-diamond { width: 7px; height: 7px; background: var(--gold); transform: rotate(45deg); flex-shrink: 0; }
+
+  .card { background: #fffdf7; border: 1px solid var(--border); border-radius: 4px; padding: 32px; box-shadow: 0 2px 20px rgba(0,0,0,0.07), 0 0 0 4px var(--parchment); position: relative; margin-bottom: 20px; opacity: 0; animation: fadeUp 0.9s 0.2s ease forwards; }
+  .card::before { content: ''; position: absolute; top: -1px; left: 24px; right: 24px; height: 2px; background: linear-gradient(90deg, transparent, var(--gold), transparent); }
+
+  .progress-wrap { margin-bottom: 36px; }
+  .progress-label { display: flex; justify-content: space-between; font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+  .progress-bar { height: 3px; background: var(--parchment); border-radius: 2px; overflow: hidden; border: 1px solid var(--border); }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, var(--gold), var(--gold-light)); transition: width 0.5s ease; border-radius: 2px; }
+
+  /* Code entry */
+  .code-label { font-family: 'Cinzel', serif; font-size: 0.65rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gold); margin-bottom: 10px; display: block; }
+  .code-input-wrap { display: flex; gap: 10px; }
+  .code-input { flex: 1; border: 1px solid var(--border); border-radius: 3px; padding: 16px; font-family: 'Cinzel', serif; font-size: 1.8rem; letter-spacing: 0.3em; color: var(--brown); background: #fffdf7; outline: none; text-align: center; text-transform: uppercase; transition: border-color 0.18s; }
+  .code-input:focus { border-color: var(--gold); }
+  .code-input::placeholder { color: var(--border); letter-spacing: 0.2em; font-size: 1.4rem; }
+
+  .anon-note { display: flex; align-items: flex-start; gap: 10px; background: #eaf5ea; border: 1px solid #b3d9b3; border-radius: 3px; padding: 12px 14px; margin: 20px 0 24px; }
+  .anon-icon { font-size: 1rem; flex-shrink: 0; margin-top: 1px; }
+  .anon-text { font-family: 'Cormorant Garamond', serif; font-size: 0.95rem; color: #2a5a2a; line-height: 1.5; }
+
+  .btn-primary { font-family: 'Cinzel', serif; font-size: 0.72rem; letter-spacing: 0.15em; text-transform: uppercase; padding: 13px 28px; background: var(--brown); border: 1px solid var(--brown); color: var(--cream); border-radius: 2px; cursor: pointer; transition: all 0.2s; width: 100%; }
+  .btn-primary:hover { background: var(--dark); }
+  .btn-primary:disabled { opacity: 0.35; cursor: not-allowed; }
+
+  .error-msg { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 0.95rem; color: #8a2020; margin-top: 10px; display: none; }
+  .error-msg.visible { display: block; }
+
+  /* Question styles (same as main test) */
+  .question-num { font-family: 'Cinzel', serif; font-size: 0.7rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gold); margin-bottom: 10px; }
+  .depth-badge { display: inline-flex; align-items: center; gap: 6px; font-family: 'Cinzel', serif; font-size: 0.62rem; letter-spacing: 0.15em; text-transform: uppercase; padding: 4px 10px; border-radius: 2px; margin-bottom: 16px; }
+  .depth-surface { background: #eaf5ea; color: #3a7a3a; border: 1px solid #b3d9b3; }
+  .depth-deep    { background: #faeaea; color: #8a2020; border: 1px solid #e0b3b3; }
+  .depth-obstacle { background: #f0eafa; color: #5a2a8a; border: 1px solid #c9a8e8; }
+  .question-text { font-family: 'Cormorant Garamond', serif; font-size: clamp(1.3rem, 3.5vw, 1.65rem); font-weight: 400; line-height: 1.4; color: var(--brown); margin-bottom: 6px; }
+  .question-hint { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 1rem; color: var(--muted); margin-bottom: 26px; }
+  .options { display: flex; flex-direction: column; gap: 10px; }
+  .option-btn { background: none; border: 1px solid var(--border); border-radius: 3px; padding: 13px 18px; text-align: left; cursor: pointer; font-family: 'Lato', sans-serif; font-weight: 300; font-size: 0.92rem; color: var(--text); letter-spacing: 0.01em; transition: all 0.18s ease; display: flex; align-items: flex-start; gap: 12px; position: relative; overflow: hidden; }
+  .option-btn::before { content: ''; position: absolute; inset: 0; background: linear-gradient(135deg, var(--parchment), transparent); opacity: 0; transition: opacity 0.18s; }
+  .option-btn:hover { border-color: var(--gold); color: var(--brown); }
+  .option-btn:hover::before { opacity: 1; }
+  .option-btn.selected { border-color: var(--gold); background: linear-gradient(135deg, #f9f2de, #fffdf7); color: var(--brown); font-weight: 400; }
+  .option-dot { width: 16px; height: 16px; border-radius: 50%; border: 1.5px solid var(--border); flex-shrink: 0; transition: all 0.18s; position: relative; z-index: 1; margin-top: 2px; }
+  .option-btn.selected .option-dot { border-color: var(--gold); background: var(--gold); box-shadow: 0 0 0 3px rgba(184,147,42,0.15); }
+  .option-btn.selected .option-dot::after { content: ''; position: absolute; inset: 3px; background: #fff; border-radius: 50%; }
+  .option-label { position: relative; z-index: 1; line-height: 1.45; }
+  .nav { display: flex; justify-content: space-between; align-items: center; margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--parchment); }
+  .nav-btn { font-family: 'Cinzel', serif; font-size: 0.72rem; letter-spacing: 0.15em; text-transform: uppercase; padding: 10px 22px; border-radius: 2px; cursor: pointer; transition: all 0.2s; }
+  .btn-prev { background: none; border: 1px solid var(--border); color: var(--muted); }
+  .btn-prev:hover { border-color: var(--brown); color: var(--brown); }
+  .btn-next { background: var(--brown); border: 1px solid var(--brown); color: var(--cream); }
+  .btn-next:hover { background: var(--dark); }
+  .btn-next:disabled { opacity: 0.35; cursor: not-allowed; }
+  .scripture { text-align: center; margin-top: 32px; font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 0.95rem; color: var(--muted); }
+  .question-wrap { transition: opacity 0.22s ease, transform 0.22s ease; }
+  .question-wrap.fade-out { opacity: 0; transform: translateY(-10px); }
+
+  /* Submitted screen */
+  .submitted-card { background: #fffdf7; border: 1px solid var(--border); border-radius: 4px; padding: 44px 36px; box-shadow: 0 2px 20px rgba(0,0,0,0.07), 0 0 0 4px var(--parchment); text-align: center; position: relative; }
+  .submitted-card::before { content: ''; position: absolute; top: -1px; left: 24px; right: 24px; height: 2px; background: linear-gradient(90deg, transparent, var(--gold), transparent); }
+  .check-icon { font-size: 2.5rem; margin-bottom: 16px; }
+  .submitted-title { font-family: 'Cinzel', serif; font-size: 1.2rem; letter-spacing: 0.08em; color: var(--brown); margin-bottom: 12px; }
+  .submitted-msg { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 1.1rem; color: var(--muted); line-height: 1.6; max-width: 420px; margin: 0 auto 24px; }
+  .score-reveal { font-family: 'Cormorant Garamond', serif; font-size: 3rem; font-weight: 300; color: var(--brown); line-height: 1; margin-bottom: 4px; }
+  .score-reveal-label { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 0.95rem; color: var(--muted); margin-bottom: 20px; }
+  .individual-cta { font-family: 'Cinzel', serif; font-size: 0.68rem; letter-spacing: 0.12em; text-transform: uppercase; padding: 10px 22px; background: none; border: 1px solid var(--border); color: var(--brown); border-radius: 2px; cursor: pointer; transition: all 0.2s; text-decoration: none; display: inline-block; margin-top: 8px; }
+  .individual-cta:hover { border-color: var(--brown); }
+
+  /* screens */
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+</style>
+</head>
+<body>
+<div class="container">
+  <a class="back" href="index.html">← Home</a>
+
+  <div class="header">
+    <span class="cross-icon"></span>
+    <h1>Join a Group Session</h1>
+    <div class="divider"><div class="divider-line"></div><div class="divider-diamond"></div><div class="divider-line"></div></div>
+    <p class="subtitle">Take the assessment, then submit your results anonymously to your group</p>
+  </div>
+
+  <!-- Screen: Enter code -->
+  <div class="screen active" id="screen-code">
+    <div class="card">
+      <label class="code-label">Enter Your Session Code</label>
+      <div class="anon-note">
+        <span class="anon-icon">🔒</span>
+        <span class="anon-text">Your results are completely anonymous. Your leader will only see group averages — never your individual answers or score.</span>
+      </div>
+      <div class="code-input-wrap">
+        <input class="code-input" id="code-input" type="text" maxlength="4" placeholder="- - - -"
+          oninput="this.value=this.value.toUpperCase().replace(/[^A-Z0-9]/g,'')"
+          onkeydown="if(event.key==='Enter') validateCode()">
+      </div>
+      <div class="error-msg" id="error-msg">That code doesn't match an active session. Please check with your leader.</div>
+      <br>
+      <button class="btn-primary" onclick="validateCode()">Join Session →</button>
+    </div>
+  </div>
+
+  <!-- Screen: Quiz -->
+  <div class="screen" id="screen-quiz">
+    <div class="progress-wrap">
+      <div class="progress-label">
+        <span id="progress-text">Getting started</span>
+        <span id="progress-pct">0%</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+    </div>
+    <div class="card" style="opacity:1; animation:none;">
+      <div class="question-wrap" id="question-wrap">
+        <div class="question-num" id="q-num"></div>
+        <div id="q-depth"></div>
+        <div class="question-text" id="q-text"></div>
+        <div class="question-hint" id="q-hint"></div>
+        <div class="options" id="options"></div>
+      </div>
+      <div class="nav">
+        <button class="nav-btn btn-prev" id="btn-prev" onclick="prevQ()">← Back</button>
+        <button class="nav-btn btn-next" id="btn-next" onclick="nextQ()" disabled>Continue →</button>
+      </div>
+    </div>
+    <div class="scripture" id="scripture"></div>
+  </div>
+
+  <!-- Screen: Submitted -->
+  <div class="screen" id="screen-submitted">
+    <div class="submitted-card" style="opacity:0; animation: fadeUp 0.8s 0.1s ease forwards;">
+      <div class="check-icon">✝</div>
+      <div class="submitted-title">Submitted Anonymously</div>
+      <div class="score-reveal" id="sub-score"></div>
+      <div class="score-reveal-label">your personal score</div>
+      <div class="submitted-msg">Your results have been added to your group session. Your leader can see where the group struggles — but not your individual answers.</div>
+      <div class="divider"><div class="divider-line"></div><div class="divider-diamond"></div><div class="divider-line"></div></div>
+      <div style="font-family:'Cormorant Garamond',serif; font-style:italic; font-size:1rem; color:var(--muted); margin-bottom:16px;">Want the full individual experience — growth plans, detailed breakdown, score history?</div>
+      <a class="individual-cta" href="spiritual-maturity-test.html">Take the Full Individual Assessment →</a>
+    </div>
+  </div>
+
+</div>
+<script>
+// ── QUESTIONS (same as main test, imported inline) ────────────────────────────
+const questions = [
+  {
+    area: "Identity of Christ",
+    obstacle: { depth:"obstacle", text:"What's the biggest thing keeping you from fully believing?", hint:"Doubt, past hurt, fear of cost — be honest about the real barrier.", scripture:'"Lord, I believe; help my unbelief." — Mark 9:24', options:[{label:"Doubt — I'm not sure the claims of Christianity are true",score:0,tag:"doubt"},{label:"Hurt — someone who claimed to follow Jesus wounded me",score:0,tag:"hurt"},{label:"Cost — I'm afraid of what full surrender would require",score:0,tag:"cost"},{label:"Indifference — I haven't thought about it seriously",score:0,tag:"indifference"}]},
+    surface: { depth:"surface", text:"Who do you believe Jesus is?", hint:"Your honest, personal conviction — not just what you know theologically.", scripture:'"But who do you say that I am?" — Matthew 16:15', options:[{label:"Lord and Savior — I've personally surrendered my life to Him",score:4},{label:"I believe in Him, but still working out what that fully means",score:3},{label:"A good teacher or moral example",score:2},{label:"I'm honestly not sure",score:1}]},
+    deep: { depth:"deep", text:"How does your belief in who Jesus is actually shape your daily decisions?", hint:"Not theology in your head — Lordship in your choices. Does it change what you do when it costs you something?", scripture:'"Why do you call me Lord, Lord, and do not do what I say?" — Luke 6:46', options:[{label:"His Lordship actively governs my choices — even the costly ones",score:4},{label:"It shapes most areas, but there are parts I still hold back",score:3},{label:"I believe it, but it hasn't honestly changed how I live",score:2},{label:"Very little of my daily life actually reflects it",score:1}]}
+  },
+  {
+    area: "Sexual Integrity",
+    obstacle: { depth:"obstacle", text:"What's the biggest driver behind the struggle?", hint:"Be honest — identifying the root is the first step toward freedom.", scripture:'"Flee from sexual immorality." — 1 Corinthians 6:18', options:[{label:"Habit and addiction — it's been going on for years",score:0,tag:"addiction"},{label:"Loneliness or emotional pain I'm numbing",score:0,tag:"loneliness"},{label:"I've never thought it was a serious problem",score:0,tag:"minimizing"},{label:"Shame — I've tried and failed so many times I've given up",score:0,tag:"shame"}]},
+    surface: { depth:"surface", text:"Are you walking in sexual integrity?", hint:"Pornography, lust, fidelity in marriage or purity in singleness.", scripture:'"Flee from sexual immorality... your body is a temple of the Holy Spirit." — 1 Corinthians 6:18–19', options:[{label:"Yes — I'm walking in genuine purity and freedom",score:4},{label:"Mostly, with occasional stumbles I bring to God",score:3},{label:"I struggle regularly but want to change",score:2},{label:"This is an active, ongoing issue I haven't dealt with",score:1}]},
+    deep: { depth:"deep", text:"Does anyone else know about your struggle in this area?", hint:"Sexual sin thrives in secrecy. Freedom almost always requires bringing it into the light.", scripture:'"Confess your sins to each other and pray for each other so that you may be healed." — James 5:16', options:[{label:"Yes — a brother or counselor knows and walks with me in this",score:4},{label:"I've mentioned it vaguely but no one knows the full extent",score:3},{label:"No — I've kept it entirely to myself",score:2},{label:"No — and I'm not ready for anyone to know",score:1}]}
+  },
+  {
+    area: "Anger & Self-Control",
+    obstacle: { depth:"obstacle", text:"Where does the anger tend to come from?", hint:"Anger is usually covering something else. What's underneath it for you?", scripture:'"In your anger do not sin." — Ephesians 4:26', options:[{label:"Fear — I feel out of control and it comes out as anger",score:0,tag:"fear"},{label:"Unmet expectations — people repeatedly let me down",score:0,tag:"expectations"},{label:"Deep wounds I've never fully processed",score:0,tag:"wounds"},{label:"I'm not sure — it just seems part of who I am",score:0,tag:"unknown"}]},
+    surface: { depth:"surface", text:"Do you have control over your anger?", hint:"Not whether you feel anger — but whether anger controls you. How do you behave at home, behind closed doors?", scripture:'"Everyone should be quick to listen, slow to speak and slow to become angry." — James 1:19', options:[{label:"Yes — I feel anger but rarely act out of it destructively",score:4},{label:"Mostly, but I lose it more than I'd like",score:3},{label:"My family regularly experiences my anger",score:2},{label:"Anger is a real problem in my life and relationships",score:1}]},
+    deep: { depth:"deep", text:"What does your behavior look like in private — with your wife, kids, or alone under stress?", hint:"Most men manage anger in public. The real test is at home.", scripture:'"A man without self-control is like a city broken into and left without walls." — Proverbs 25:28', options:[{label:"My private behavior reflects my public character — my family would confirm that",score:4},{label:"There are moments my family sees that I'm not proud of",score:3},{label:"My home sees a different version of me than people at church do",score:2},{label:"My family has been genuinely hurt by how I handle anger",score:1}]}
+  },
+  {
+    area: "Spiritual Fruit",
+    obstacle: { depth:"obstacle", text:"What do you think is blocking the fruit?", hint:"Fruit doesn't grow through willpower — it grows through connection to the vine.", scripture:'"Apart from me you can do nothing." — John 15:5', options:[{label:"I'm not spending real time with God — the connection is weak",score:0,tag:"disconnected"},{label:"Hidden sin that hasn't been dealt with",score:0,tag:"sin"},{label:"I'm trying to produce fruit through effort rather than abiding",score:0,tag:"striving"},{label:"I'm not sure what fruit is supposed to look like in my life",score:0,tag:"unclear"}]},
+    surface: { depth:"surface", text:"Does your life produce fruit?", hint:"Love, joy, peace, patience — are these visible to the people closest to you?", scripture:'"By their fruit you will recognize them." — Matthew 7:16', options:[{label:"Yes — others can clearly see God's work in my character",score:4},{label:"Sometimes, but inconsistently",score:3},{label:"I struggle to see much fruit right now",score:2},{label:"Not really",score:1}]},
+    deep: { depth:"deep", text:"When you're under real pressure — conflict, failure, temptation — what actually comes out?", hint:"Fruit is most visible when squeezed. What do the people closest to you experience when life gets hard?", scripture:'"The fruit of the Spirit is love, joy, peace, forbearance, kindness..." — Galatians 5:22', options:[{label:"The Spirit's character holds — people have noticed it even under stress",score:4},{label:"Mixed — fruit in some areas, fall apart in others",score:3},{label:"Pressure exposes flesh more than Spirit in me",score:2},{label:"I react out of my old self more than I'd like to admit",score:1}]}
+  },
+  {
+    area: "Time in the Word",
+    obstacle: { depth:"obstacle", text:"What's the real reason you're not in the Word consistently?", hint:"Be specific — not the surface reason, the honest one.", scripture:'"Man shall not live on bread alone." — Matthew 4:4', options:[{label:"Time — my schedule genuinely crowds it out",score:0,tag:"time"},{label:"I don't find it engaging or relevant",score:0,tag:"relevance"},{label:"I don't know how to read it well or where to start",score:0,tag:"skill"},{label:"Honestly, it's just not a priority",score:0,tag:"priority"}]},
+    surface: { depth:"surface", text:"How much time do you spend in God's Word?", hint:"Be honest — not what you intend, but what you actually do.", scripture:'"Your word is a lamp to my feet and a light to my path." — Psalm 119:105', options:[{label:"Daily — it's a consistent, protected habit",score:4},{label:"A few times a week",score:3},{label:"Occasionally, but not regularly",score:2},{label:"Rarely or never",score:1}]},
+    deep: { depth:"deep", text:"When you read Scripture, how deeply are you engaging with it?", hint:"Reading to check a box is different from letting the Word challenge and correct you.", scripture:'"Do not merely listen to the word... Do what it says." — James 1:22', options:[{label:"I study it, meditate on it, and let it actively correct me",score:4},{label:"I read meaningfully but rarely let it confront hard areas",score:3},{label:"I mostly read without much depth or application",score:2},{label:"Even when I read, it doesn't really change anything",score:1}]}
+  },
+  {
+    area: "Prayer Life",
+    obstacle: { depth:"obstacle", text:"What makes prayer difficult for you?", hint:"Identifying the honest barrier is more useful than guilt.", scripture:'"Call to me and I will answer you." — Jeremiah 33:3', options:[{label:"I feel like God doesn't really hear or respond",score:0,tag:"doubt"},{label:"I don't know what to say or how to pray",score:0,tag:"skill"},{label:"I get distracted and can't stay focused",score:0,tag:"distraction"},{label:"I'm too busy — I never carve out intentional time",score:0,tag:"time"}]},
+    surface: { depth:"surface", text:"How is your prayer life?", hint:"Not just saying grace — actually talking and listening to God.", scripture:'"Pray without ceasing." — 1 Thessalonians 5:17', options:[{label:"Alive — I pray consistently throughout my day",score:4},{label:"I pray regularly, but often feels routine",score:3},{label:"I pray mostly when things get hard",score:2},{label:"Rarely",score:1}]},
+    deep: { depth:"deep", text:"Is your prayer a real conversation — or mostly a monologue at God?", hint:"Two-way communication requires silence. Do you create space to hear from God?", scripture:'"Be still and know that I am God." — Psalm 46:10', options:[{label:"It's a real dialogue — I actively listen and respond",score:4},{label:"I talk to God faithfully but rarely slow down to listen",score:3},{label:"My prayers are mostly requests — not much relationship",score:2},{label:"I'm not sure I've ever truly listened for God in prayer",score:1}]}
+  },
+  {
+    area: "Evangelism",
+    obstacle: { depth:"obstacle", text:"What holds you back from sharing your faith?", hint:"Most men know they should — but don't. What's the honest reason for you?", scripture:'"Always be prepared to give an answer..." — 1 Peter 3:15', options:[{label:"Fear of rejection or damaging the relationship",score:0,tag:"fear"},{label:"I don't feel confident enough in my own faith",score:0,tag:"confidence"},{label:"I don't have meaningful relationships with non-believers",score:0,tag:"isolation"},{label:"I don't think much about people around me who don't know Jesus",score:0,tag:"apathy"}]},
+    surface: { depth:"surface", text:"When did you last share your faith with someone who doesn't know Jesus?", hint:"Not a formal presentation — just an honest conversation about what God means to you.", scripture:'"Go into all the world and preach the gospel." — Mark 16:15', options:[{label:"Recently — it's a natural part of how I engage with people",score:4},{label:"Within the last few months",score:3},{label:"It's been a long time — over a year",score:2},{label:"I don't think I've ever really done this",score:1}]},
+    deep: { depth:"deep", text:"Do you have genuine, ongoing relationships with people who don't know Jesus?", hint:"Evangelism requires proximity. If all your close relationships are inside the church, your reach stops at the walls.", scripture:'"The Son of Man came to seek and to save the lost." — Luke 19:10', options:[{label:"Yes — I'm intentionally in the lives of people far from God",score:4},{label:"A few, but I rarely bring faith into those relationships",score:3},{label:"Most of my meaningful relationships are inside the church",score:2},{label:"Essentially all of my close relationships are with other believers",score:1}]}
+  },
+  {
+    area: "Lordship Over Life Domains",
+    obstacle: { depth:"obstacle", text:"Which domain is hardest to surrender?", hint:"The area you hesitate on most — that's often the one God is most interested in.", scripture:'"No one can serve two masters." — Matthew 6:24', options:[{label:"Career and ambition — my identity is wrapped up in what I achieve",score:0,tag:"ambition"},{label:"Money — it controls me more than I want to admit",score:0,tag:"money"},{label:"Relationships — I put certain people's approval above God",score:0,tag:"approval"},{label:"Future and control — I can't release outcomes to God",score:0,tag:"control"}]},
+    surface: { depth:"surface", text:"Is your career or ambition an idol?", hint:"Is your worth tied to your performance, title, or income? Would your sense of self survive a significant failure?", scripture:'"What does it profit a man to gain the whole world, yet forfeit his soul?" — Mark 8:36', options:[{label:"No — my identity is rooted in Christ, not my achievements",score:4},{label:"I'm aware of the pull but work to keep it in check",score:3},{label:"My work drives more of my identity than I'm comfortable with",score:2},{label:"Yes — my worth is largely tied to professional success",score:1}]},
+    deep: { depth:"deep", text:"If God clearly called you to walk away from your career or status for His purposes — how would you respond?", hint:"Lordship means He has the right to everything. Is there a domain you'd protect from Him?", scripture:'"Trust in the LORD with all your heart." — Proverbs 3:5', options:[{label:"I'd follow — I've surrendered that area and proven it by past choices",score:4},{label:"I want to say yes, but honestly don't know if I'd do it",score:3},{label:"That would be extremely difficult — it's not truly surrendered",score:2},{label:"There are areas of my life I haven't given God authority over",score:1}]}
+  },
+  {
+    area: "Faith Under Suffering",
+    obstacle: { depth:"obstacle", text:"What has suffering made you believe about God?", hint:"Hard seasons reveal what we actually believe — not what we say we believe.", scripture:'"Though he slay me, yet will I hope in him." — Job 13:15', options:[{label:"That He's distant or doesn't care about my specific pain",score:0,tag:"distant"},{label:"That I must have done something to deserve it",score:0,tag:"punishment"},{label:"That He's not as powerful as I thought",score:0,tag:"power"},{label:"I'm still working through it — the pain is too fresh",score:0,tag:"processing"}]},
+    surface: { depth:"surface", text:"How does your faith hold up when God doesn't answer the way you wanted?", hint:"Unanswered prayer, real loss, unexplained suffering. Does faith survive — or only work when life cooperates?", scripture:'"Consider it pure joy, my brothers, whenever you face trials." — James 1:2', options:[{label:"My faith has been tested and come through stronger for it",score:4},{label:"I hold on, but suffering genuinely shakes me",score:3},{label:"Hard seasons produce more doubt than growth in me",score:2},{label:"I struggle to trust God when things don't make sense",score:1}]},
+    deep: { depth:"deep", text:"Can you point to a specific season of suffering that produced genuine growth in your faith?", hint:"Has God actually used hard things to form you — or have you mostly just endured them?", scripture:'"Suffering produces perseverance, character, and hope." — Romans 5:3–4', options:[{label:"Yes — I can name it specifically and trace what God did in it",score:4},{label:"I believe He used it, but I'm still processing how",score:3},{label:"I'm not sure I've allowed suffering to form me rather than just endure it",score:2},{label:"My hard seasons have mostly produced bitterness or distance from God",score:1}]}
+  },
+  {
+    area: "Church Attendance",
+    obstacle: { depth:"obstacle", text:"What's behind the inconsistency?", hint:"Not the excuse — the real reason.", scripture:'"Not forsaking the assembling of ourselves together." — Hebrews 10:25', options:[{label:"Past hurt by a church or church leader",score:0,tag:"hurt"},{label:"I haven't found a church I feel connected to",score:0,tag:"disconnected"},{label:"Schedule and busyness consistently win",score:0,tag:"time"},{label:"I don't think regular attendance is that important",score:0,tag:"belief"}]},
+    surface: { depth:"surface", text:"Are you consistently showing up to church?", hint:"Regular, committed presence — not just Christmas and Easter.", scripture:'"Not forsaking the assembling of ourselves together." — Hebrews 10:25', options:[{label:"Yes — consistently there and genuinely engaged",score:4},{label:"Most weeks, but I drift sometimes",score:3},{label:"Once or twice a month",score:2},{label:"Rarely or not at all",score:1}]},
+    deep: { depth:"deep", text:"Are you truly planted in a church — or just attending one?", hint:"There's a real difference between showing up and being in covenant with a local body.", scripture:'"Planted in the house of the LORD, they will flourish." — Psalm 92:13', options:[{label:"I'm planted — in real community, known and accountable",score:4},{label:"I attend faithfully but haven't gone deep with people there",score:3},{label:"I could stop and most people probably wouldn't notice",score:2},{label:"I'm not really connected to a local body",score:1}]}
+  },
+  {
+    area: "Confession & Accountability",
+    obstacle: { depth:"obstacle", text:"What makes it hard to confess to another person?", hint:"Shame keeps sin in the dark. What's the specific barrier for you?", scripture:'"If we confess our sins, he is faithful and just to forgive us." — 1 John 1:9', options:[{label:"Fear of judgment — afraid of what they'd think of me",score:0,tag:"judgment"},{label:"I don't have a relationship I trust enough to go there",score:0,tag:"trust"},{label:"I minimize the sin — it doesn't feel serious enough",score:0,tag:"minimizing"},{label:"Pride — I don't want anyone to see that side of me",score:0,tag:"pride"}]},
+    surface: { depth:"surface", text:"How often do you confess your sins?", hint:"To God — and when appropriate, to a trusted brother.", scripture:'"Confess your sins to one another and pray for each other." — James 5:16', options:[{label:"Regularly — I keep short accounts with God",score:4},{label:"When something significant happens",score:3},{label:"Rarely — I move past it without confessing",score:2},{label:"Almost never",score:1}]},
+    deep: { depth:"deep", text:"Do you have a brother you confess sin to — someone who knows your real struggle?", hint:"James 5:16 is plural and relational. Confession to God is essential — but so is a man who knows you.", scripture:'"Confess your sins to each other so that you may be healed." — James 5:16', options:[{label:"Yes — a man who knows my real struggles and prays with me",score:4},{label:"Open with God but haven't brought another person in yet",score:3},{label:"I confess to God but rationalize and minimize the sin",score:2},{label:"I don't confess sin regularly to God or anyone",score:1}]}
+  },
+  {
+    area: "Discipleship",
+    obstacle: { depth:"obstacle", text:"What's kept you out of a discipleship relationship?", hint:"Not the reason you'd say out loud — the real one.", scripture:'"Go and make disciples." — Matthew 28:19', options:[{label:"I don't know how to find someone or start the conversation",score:0,tag:"initiation"},{label:"I don't think I have enough to offer to disciple someone",score:0,tag:"inadequacy"},{label:"Too busy — can't commit to another regular relationship",score:0,tag:"time"},{label:"Vulnerability — I don't want someone that close to my actual life",score:0,tag:"vulnerability"}]},
+    surface: { depth:"surface", text:"Are you being discipled — or discipling others?", hint:"Is someone investing in your growth? Are you investing in someone else's?", scripture:'"Go and make disciples of all nations." — Matthew 28:19', options:[{label:"Yes — I'm in both relationships right now",score:4},{label:"One or the other, but not both",score:3},{label:"Not currently, but I want to be",score:2},{label:"No",score:1}]},
+    deep: { depth:"deep", text:"Is your discipleship producing real life change — or mostly Bible content transfer?", hint:"Jesus did life with the disciples. Is the relationship actually shaping how you live?", scripture:'"Follow my example, as I follow the example of Christ." — 1 Corinthians 11:1', options:[{label:"Real transformation — I can point to specific ways it shapes how I live",score:4},{label:"Solid content, but mostly head knowledge — less life-on-life",score:3},{label:"More of a check-in than a real investment",score:2},{label:"I don't have that kind of relationship right now",score:1}]}
+  },
+  {
+    area: "Private Faith",
+    obstacle: { depth:"obstacle", text:"What drives the gap between your public and private life?", hint:"Something is maintaining the distance. Name it honestly.", scripture:'"Nothing in all creation is hidden from God\'s sight." — Hebrews 4:13', options:[{label:"Secret sin I haven't been willing to give up",score:0,tag:"sin"},{label:"I perform at church but don't actually believe it deeply",score:0,tag:"performance"},{label:"I've compartmentalized faith as a 'Sunday thing'",score:0,tag:"compartmentalization"},{label:"I don't know how to be with God in ordinary daily life",score:0,tag:"practice"}]},
+    surface: { depth:"surface", text:"Who is God to you when you're completely alone?", hint:"Strip away church, people, and reputation. In private — who is He really?", scripture:'"The LORD is near to all who call on Him in truth." — Psalm 145:18', options:[{label:"My Father — I know Him personally and privately",score:4},{label:"Real, but still growing in knowing Him intimately",score:3},{label:"Distant — I don't experience Him much in private",score:2},{label:"I don't think much about it when I'm alone",score:1}]},
+    deep: { depth:"deep", text:"Is there a significant gap between your public faith and your private life?", hint:"The most dangerous version of Christianity is performance. What does your life look like when no one is watching?", scripture:'"Search me, God, and know my heart." — Psalm 139:23', options:[{label:"Who I am in private and public is largely the same — I pursue integrity in both",score:4},{label:"Gaps exist, I'm convicted about them and working on them",score:3},{label:"Significant difference that I mostly ignore",score:2},{label:"My private life would concern people who look up to me spiritually",score:1}]}
+  },
+];
+
+// ── STATE ─────────────────────────────────────────────────────────────────────
+let sessionCode = null;
+let sessionBinId = null;
+let current = 0;
+let phase = 'surface';
+let answers = Array.from({length: questions.length}, () => null);
+let currentSelection = null;
+
+// ── CODE VALIDATION ───────────────────────────────────────────────────────────
+async function validateCode() {
+  const code = document.getElementById('code-input').value.trim().toUpperCase();
+  if (code.length < 4) { showError('Please enter a 4-character code.'); return; }
+
+  const btn = document.querySelector('#screen-code .btn-primary');
+  btn.textContent = 'Checking...';
+  btn.disabled = true;
+
+  // 1. Try Netlify functions (cross-device)
+  try {
+    const res = await fetch(`/api/session-get?code=${code}`);
+    const text = await res.text();
+    console.log('session-get response:', res.status, text);
+    const data = JSON.parse(text);
+    if (data.found && data.session.expiresAt > Date.now() && !data.session.closed) {
+      sessionCode = code;
+      sessionBinId = null;
+      startQuiz();
+      return;
+    } else if (data.found) {
+      showError('That session has expired. Ask your leader to create a new one.');
+      btn.textContent = 'Join Session →'; btn.disabled = false;
+      return;
+    } else {
+      showError('Code not found: ' + code + '. Create a new session and try again.');
+      btn.textContent = 'Join Session →'; btn.disabled = false;
+      return;
+    }
+  } catch (e) {
+    console.warn('Session lookup failed:', e);
+    showError('Could not connect: ' + e.message);
+    btn.textContent = 'Join Session →'; btn.disabled = false;
+    return;
+  }
+
+}
+
+// ── QUIZ RENDER ───────────────────────────────────────────────────────────────
+function getDepthHTML(depth) {
+  if (depth === 'surface')  return '<span class="depth-badge depth-surface">◆ Foundational</span>';
+  if (depth === 'deep')     return '<span class="depth-badge depth-deep">◆ Challenging</span>';
+  return '<span class="depth-badge depth-obstacle">◆ Identifying the Root</span>';
+}
+
+function currentQ() {
+  if (phase === 'surface')  return questions[current].surface;
+  if (phase === 'deep')     return questions[current].deep;
+  return questions[current].obstacle;
+}
+
+function render() {
+  const q = currentQ();
+  const pct = Math.min(Math.round((current / questions.length) * 100), 99);
+  document.getElementById('q-num').textContent = `Question ${current + 1} of ${questions.length}`;
+  document.getElementById('q-depth').innerHTML = getDepthHTML(q.depth);
+  document.getElementById('q-text').textContent = q.text;
+  document.getElementById('q-hint').textContent = q.hint;
+  document.getElementById('scripture').textContent = q.scripture;
+  let lbl = `Question ${current + 1} of ${questions.length}`;
+  if (phase === 'deep') lbl = `Question ${current + 1} — Going deeper`;
+  if (phase === 'obstacle') lbl = `Question ${current + 1} — Identifying the root`;
+  document.getElementById('progress-text').textContent = lbl;
+  document.getElementById('progress-pct').textContent = pct + '%';
+  document.getElementById('progress-fill').style.width = pct + '%';
+
+  const isFirst = current === 0 && phase === 'surface';
+  document.getElementById('btn-prev').style.visibility = isFirst ? 'hidden' : 'visible';
+  const isLast = current === questions.length - 1 && (phase === 'deep' || phase === 'obstacle');
+  document.getElementById('btn-next').textContent = isLast ? 'Submit →' : 'Continue →';
+
+  const saved = answers[current];
+  let savedVal = null;
+  if (saved) {
+    if (phase === 'surface') savedVal = saved.surfaceScore;
+    else if (phase === 'deep') savedVal = saved.deepScore;
+    else savedVal = saved.obstacleTag;
+  }
+
+  const opts = document.getElementById('options');
+  opts.innerHTML = '';
+  q.options.forEach((o) => {
+    const btn = document.createElement('button');
+    const isSel = phase === 'obstacle' ? savedVal === o.tag : savedVal === o.score;
+    btn.className = 'option-btn' + (isSel ? ' selected' : '');
+    btn.innerHTML = `<span class="option-dot"></span><span class="option-label">${o.label}</span>`;
+    btn.onclick = () => phase === 'obstacle' ? selectObstacle(o.tag, btn) : select(o.score);
+    opts.appendChild(btn);
+  });
+
+  currentSelection = savedVal;
+  document.getElementById('btn-next').disabled = currentSelection === null;
+}
+
+function select(score) {
+  currentSelection = score;
+  document.querySelectorAll('.option-btn').forEach((b, i) => {
+    b.classList.toggle('selected', currentQ().options[i].score === score);
+  });
+  document.getElementById('btn-next').disabled = false;
+}
+
+function selectObstacle(tag, clickedBtn) {
+  currentSelection = tag;
+  document.querySelectorAll('.option-btn').forEach(b => b.classList.remove('selected'));
+  clickedBtn.classList.add('selected');
+  document.getElementById('btn-next').disabled = false;
+}
+
+function saveAnswer() {
+  if (!answers[current]) answers[current] = { surfaceScore: null, deepScore: null, obstacleTag: null };
+  if (phase === 'surface') answers[current].surfaceScore = currentSelection;
+  else if (phase === 'deep') answers[current].deepScore = currentSelection;
+  else answers[current].obstacleTag = currentSelection;
+}
+
+function transition(fn) {
+  const wrap = document.getElementById('question-wrap');
+  wrap.classList.add('fade-out');
+  setTimeout(() => { fn(); wrap.classList.remove('fade-out'); }, 220);
+}
+
+function nextQ() {
+  if (currentSelection === null) return;
+  saveAnswer();
+  if (phase === 'surface') {
+    if (currentSelection >= 3) {
+      transition(() => { phase = 'deep'; currentSelection = null; render(); });
+    } else {
+      answers[current].deepScore = currentSelection;
+      transition(() => { phase = 'obstacle'; currentSelection = null; render(); });
+    }
+  } else {
+    if (current < questions.length - 1) {
+      transition(() => { current++; phase = 'surface'; currentSelection = null; render(); });
+    } else {
+      submitResults();
+    }
+  }
+}
+
+function prevQ() {
+  saveAnswer();
+  if (phase === 'deep' || phase === 'obstacle') {
+    transition(() => { phase = 'surface'; currentSelection = null; render(); });
+  } else if (current > 0) {
+    current--;
+    const prev = answers[current];
+    if (prev && prev.surfaceScore >= 3) phase = 'deep';
+    else if (prev && prev.surfaceScore !== null) phase = 'obstacle';
+    else phase = 'surface';
+    transition(() => { currentSelection = null; render(); });
+  }
+}
+
+// ── SUBMIT ────────────────────────────────────────────────────────────────────
+async function submitResults() {
+  const nextBtn = document.getElementById('btn-next');
+  if (nextBtn) { nextBtn.textContent = 'Submitting...'; nextBtn.disabled = true; }
+
+  // Build submission payload
+  const areaScores = {};
+  const obstacleTags = {};
+  questions.forEach((q, i) => {
+    const a = answers[i];
+    if (!a) return;
+    const s = a.surfaceScore || 1;
+    const d = a.deepScore !== null ? a.deepScore : s;
+    areaScores[q.area] = (s + d) / 2;
+    if (a.obstacleTag) obstacleTags[q.area] = a.obstacleTag;
+  });
+
+  const totalRaw = Object.values(areaScores).reduce((s, v) => s + v, 0);
+  const overallScore = Math.round((totalRaw / (questions.length * 4)) * 100);
+
+  const submission = {
+    submittedAt: Date.now(),
+    overallScore,
+    areaScores,
+    obstacleTags
+  };
+
+  // 1. Submit via Netlify Blobs (cross-device)
+  try {
+    const res = await fetch('/api/session-submit', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ code: sessionCode, submission })
+    });
+    if (res.ok) {
+      console.log('Submitted successfully via Netlify');
+    } else {
+      console.warn('Submit failed with status:', res.status);
+    }
+  } catch (e) { console.warn('Submit error:', e); }
+
+  // 2. Also save to localStorage as fallback
+  try {
+    const raw = localStorage.getItem(`sma_session_${sessionCode}`);
+    if (raw) {
+      const session = JSON.parse(raw);
+      session.submissions = session.submissions || [];
+      session.submissions.push(submission);
+      localStorage.setItem(`sma_session_${sessionCode}`, JSON.stringify(session));
+    }
+  } catch {}
+
+  // Show submitted screen
+  document.getElementById('screen-quiz').classList.remove('active');
+  document.getElementById('sub-score').textContent = overallScore;
+  document.getElementById('screen-submitted').classList.add('active');
+}
+</script>
+</body>
+</html>

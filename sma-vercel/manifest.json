@@ -1,0 +1,24 @@
+{
+  "name": "Spiritual Maturity Assessment",
+  "short_name": "SMA",
+  "description": "An honest look at where you stand with God.",
+  "start_url": "./spiritual-maturity-test.html",
+  "display": "standalone",
+  "background_color": "#f5f0e8",
+  "theme_color": "#3d2b1f",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="SMA">
+<meta name="theme-color" content="#3d2b1f">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Spiritual Maturity Assessment</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Cinzel:wght@400;600&family=Lato:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --cream: #f5f0e8; --parchment: #ede5d0; --gold: #b8932a;
+    --gold-light: #d4aa4a; --dark: #1a1510; --brown: #3d2b1f;
+    --text: #2c2218; --muted: #7a6a58; --border: #c9b98a;
+  }
+  body { background: var(--cream); color: var(--text); font-family: 'Lato', sans-serif; font-weight: 300; min-height: 100vh; display: flex; align-items: center; justify-content: center; overflow-x: hidden; }
+  body::before { content: ''; position: fixed; inset: 0; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E"); pointer-events: none; z-index: 0; }
+
+  .container { max-width: 580px; width: 100%; padding: 60px 24px 80px; position: relative; z-index: 1; }
+
+  .header { text-align: center; margin-bottom: 52px; opacity: 0; animation: fadeUp 0.9s ease forwards; }
+  .cross-icon { display: block; margin: 0 auto 22px; width: 36px; height: 36px; position: relative; }
+  .cross-icon::before, .cross-icon::after { content: ''; position: absolute; background: var(--gold); border-radius: 2px; }
+  .cross-icon::before { width: 3px; height: 36px; left: 50%; transform: translateX(-50%); }
+  .cross-icon::after  { width: 22px; height: 3px; top: 10px; left: 50%; transform: translateX(-50%); }
+  h1 { font-family: 'Cinzel', serif; font-size: clamp(1.6rem, 5vw, 2.3rem); font-weight: 600; letter-spacing: 0.08em; color: var(--brown); line-height: 1.2; margin-bottom: 12px; }
+  .subtitle { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 1.15rem; color: var(--muted); line-height: 1.5; max-width: 380px; margin: 0 auto; }
+  .divider { display: flex; align-items: center; gap: 14px; margin: 24px 0; }
+  .divider-line { flex: 1; height: 1px; background: var(--border); }
+  .divider-diamond { width: 7px; height: 7px; background: var(--gold); transform: rotate(45deg); flex-shrink: 0; }
+
+  /* Mode cards */
+  .modes { display: flex; flex-direction: column; gap: 16px; opacity: 0; animation: fadeUp 0.9s 0.2s ease forwards; }
+
+  .mode-card { background: #fffdf7; border: 1px solid var(--border); border-radius: 4px; padding: 28px 28px 24px; box-shadow: 0 2px 16px rgba(0,0,0,0.06), 0 0 0 4px var(--parchment); cursor: pointer; text-decoration: none; color: inherit; display: block; position: relative; transition: box-shadow 0.2s, transform 0.2s; }
+  .mode-card::before { content: ''; position: absolute; top: -1px; left: 24px; right: 24px; height: 2px; background: linear-gradient(90deg, transparent, var(--gold), transparent); border-radius: 2px; }
+  .mode-card:hover { box-shadow: 0 6px 28px rgba(0,0,0,0.1), 0 0 0 4px var(--parchment); transform: translateY(-2px); }
+
+  .mode-tag { font-family: 'Cinzel', serif; font-size: 0.62rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--gold); margin-bottom: 10px; }
+  .mode-title { font-family: 'Cinzel', serif; font-size: 1.1rem; letter-spacing: 0.06em; color: var(--brown); margin-bottom: 8px; }
+  .mode-desc { font-family: 'Cormorant Garamond', serif; font-size: 1.05rem; color: var(--muted); line-height: 1.6; margin-bottom: 16px; }
+  .mode-cta { font-family: 'Cinzel', serif; font-size: 0.7rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--brown); display: flex; align-items: center; gap: 8px; }
+  .mode-cta::after { content: '→'; }
+
+  .mode-card.group { cursor: default; }
+  .group-options { display: flex; gap: 10px; margin-top: 4px; }
+  .group-btn { flex: 1; font-family: 'Cinzel', serif; font-size: 0.68rem; letter-spacing: 0.12em; text-transform: uppercase; padding: 11px 14px; border-radius: 2px; cursor: pointer; transition: all 0.2s; text-align: center; text-decoration: none; display: block; }
+  .group-btn-leader { background: var(--brown); border: 1px solid var(--brown); color: var(--cream); }
+  .group-btn-leader:hover { background: var(--dark); }
+  .group-btn-join { background: none; border: 1px solid var(--border); color: var(--brown); }
+  .group-btn-join:hover { border-color: var(--brown); }
+
+  .footer { text-align: center; margin-top: 36px; font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 0.9rem; color: var(--muted); opacity: 0; animation: fadeUp 0.9s 0.4s ease forwards; }
+
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <span class="cross-icon"></span>
+    <h1>Spiritual Maturity<br>Assessment</h1>
+    <div class="divider"><div class="divider-line"></div><div class="divider-diamond"></div><div class="divider-line"></div></div>
+    <p class="subtitle">An honest look at where you stand with God — alone or with your men's group</p>
+  </div>
+
+  <div class="modes">
+    <!-- Individual -->
+    <a class="mode-card" href="spiritual-maturity-test.html">
+      <div class="mode-tag">Personal</div>
+      <div class="mode-title">Individual Assessment</div>
+      <div class="mode-desc">Take the full assessment privately. 13 areas of spiritual life, surface and deep questions, personalized growth plan.</div>
+      <div class="mode-cta">Begin assessment</div>
+    </a>
+
+    <!-- Group -->
+    <div class="mode-card group">
+      <div class="mode-tag">Men's Group</div>
+      <div class="mode-title">Group Session</div>
+      <div class="mode-desc">Leaders create a session and share a code. Men submit anonymously. See what your group struggles with most — without anyone being singled out.</div>
+      <div class="group-options">
+        <a class="group-btn group-btn-leader" href="group-leader.html">I'm the Leader</a>
+        <a class="group-btn group-btn-join" href="group-join.html">Join a Session</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">"As iron sharpens iron, so one person sharpens another." — Proverbs 27:17</div>
+</div>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js').catch(() => {}); });
+}
+</script>
+</body>
+</html>
